@@ -1,59 +1,59 @@
 import streamlit as st
-import io
-import zipfile
-import json
-from PIL import Image
 
-st.set_page_config(page_title="MC Model & Texture Maker", page_icon="🏗️")
+# Настройка страницы
+st.set_page_config(page_title="LTube - Твой видеохостинг", page_icon="📺", layout="wide")
 
-st.title("🏗️ Resource Pack Studio")
-st.write("Собери свой пак: закинь текстуру и JSON-модель блока!")
+# Стили для темной темы и кнопок
+st.markdown("""
+    <style>
+    .main { background-color: #0e1117; }
+    h1 { color: #FF0000; font-family: 'Arial Black', sans-serif; }
+    .video-card { border-radius: 10px; background-color: #262730; padding: 10px; margin-bottom: 20px; }
+    </style>
+    """, unsafe_allow_html=True)
 
-# 1. Настройки пака
-pack_name = st.text_input("Название пака:", "MySuperPack")
-target_name = st.text_input("ID блока/предмета (например: diamond_sword):", "custom_block")
+# Хедер сайта
+st.title("🔴 LTube")
+st.write("Смотри, делись, создавай!")
 
+# Боковая панель для добавления видео
+st.sidebar.header("📥 Добавить видео")
+video_title = st.sidebar.text_input("Название видео")
+video_url = st.sidebar.text_input("Ссылка на видео (YouTube или файл)")
+video_category = st.sidebar.selectbox("Категория", ["Игры", "Обучение", "Мемы", "Технологии"])
+
+if st.sidebar.button("Опубликовать"):
+    if video_url:
+        st.sidebar.success("Видео добавлено в ленту!")
+    else:
+        st.sidebar.error("Нужна ссылка!")
+
+# Главная страница - Лента видео
+st.subheader(f"🔥 Популярное в категории: {video_category}")
+
+# Создаем сетку из колонок для видео
 col1, col2 = st.columns(2)
 
+# Тестовое видео №1
 with col1:
-    st.header("🖼️ Текстура")
-    up_img = st.file_uploader("Загрузи PNG", type=["png"])
-    if up_img:
-        st.image(up_img, width=100)
+    st.markdown('<div class="video-card">', unsafe_allow_html=True)
+    st.video("https://www.youtube.com") # Классика
+    st.subheader("Как выучить Python за 5 минут")
+    st.caption("Просмотров: 1.2 млн • 2 часа назад")
+    st.markdown('</div>', unsafe_allow_html=True)
 
+# Тестовое видео №2
 with col2:
-    st.header("📐 Модель")
-    up_json = st.file_uploader("Загрузи .json модель", type=["json"])
-    if up_json:
-        st.success("JSON модель считана!")
+    st.markdown('<div class="video-card">', unsafe_allow_html=True)
+    if video_url:
+        st.video(video_url)
+        st.subheader(video_title if video_title else "Новое видео")
+    else:
+        st.video("https://www.youtube.com")
+        st.subheader("Тут будет твое видео")
+    st.caption("Просмотров: 0 • Только что")
+    st.markdown('</div>', unsafe_allow_html=True)
 
-# Кнопка сборки
-if st.button("📦 Собрать и скачать .zip"):
-    buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w") as z:
-        # 1. Обязательный файл манифеста
-        meta = {"pack": {"pack_format": 15, "description": "Created via Python Site"}}
-        z.writestr("pack.mcmeta", json.dumps(meta))
-
-        # 2. Сохраняем текстуру (если есть)
-        if up_img:
-            z.writestr(f"assets/minecraft/textures/block/{target_name}.png", up_img.getvalue())
-        
-        # 3. Сохраняем модель (если есть)
-        if up_json:
-            # Читаем загруженный JSON, чтобы убедиться, что он валидный
-            try:
-                model_data = json.load(up_json)
-                z.writestr(f"assets/minecraft/models/block/{target_name}.json", json.dumps(model_data, indent=4))
-            except:
-                st.error("Ошибка в формате JSON файла!")
-
-    st.success("Пак готов к загрузке!")
-    st.download_button(
-        label="💾 Скачать готовый ресурс-пак",
-        data=buf.getvalue(),
-        file_name=f"{pack_name}.zip",
-        mime="application/zip"
-    )
-
-st.info("💡 Текстура попадёт в `textures/block`, а модель в `models/block`. Не забудь указать правильные пути внутри JSON!")
+# Футер
+st.markdown("---")
+st.write("© 2024 LTube Inc. Сделано на Python.")
